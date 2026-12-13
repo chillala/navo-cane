@@ -3,14 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pendamping Tongkat</title>
+
+<!-- ====== JUDUL & IDENTITAS (ubah teksnya sesukamu) ====== -->
+<title>Navo</title>
+<meta name="description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
+<meta name="theme-color" content="#ffffff">
+<!-- Ikon & home screen -->
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<!-- Preview saat link dibagikan di WhatsApp/chat -->
+<meta property="og:title" content="Navo - Pendamping Tongkat">
+<meta property="og:description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
+<meta property="og:image" content="https://chillala.github.io/navo-cane/icon-512.png">
+<meta property="og:type" content="website">
+<!-- ======================================================= -->
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
+  /* ====== WARNA WEB — tema monokrom (abu/putih/hitam) ======
+     --bg      : latar paling belakang (putih)
+     --panel   : latar bar/kartu
+     --panel2  : latar kartu dalam / tombol ghost
+     --txt     : teks utama (nyaris hitam)
+     --muted   : teks abu-abu (keterangan)
+     --line    : garis pembatas tipis
+     --accent  : tombol utama (hitam)
+     --ok/--warn/--danger : hijau/kuning/merah — SENGAJA tetap berwarna
+       karena ini penanda keselamatan (SOS, keluar zona). Jangan dimonokromkan.
+  */
   :root{
-    --bg:#0f1720; --panel:#172230; --panel2:#1f2e40;
-    --txt:#e8eef5; --muted:#8aa0b5; --line:#2a3a4d;
-    --accent:#2e9bff; --ok:#2ecc71; --warn:#f1c40f; --danger:#ff3b46;
+    --bg:#ffffff; --panel:#ffffff; --panel2:#f4f4f5;
+    --txt:#18181b; --muted:#71767e; --line:#e4e4e7;
+    --accent:#18181b; --ok:#16a34a; --warn:#ca8a04; --danger:#dc2626;
+    --shadow:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
@@ -28,14 +55,14 @@
   .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:middle}
   .status-dot.online{background:var(--ok);box-shadow:0 0 8px var(--ok)}
   .hdr-status{font-size:12px;color:var(--muted)}
-  #map{flex:1; width:100%; background:#223}
+  #map{flex:1; width:100%; background:#e9eaec}
   .sheet{
     background:var(--panel); border-top:1px solid var(--line);
     padding:12px 16px 16px; display:flex; flex-direction:column; gap:12px;
     max-height:46dvh; overflow-y:auto;
   }
   .cards{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-  .card{background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:12px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:var(--shadow)}
   .card .label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
   .card .value{font-size:18px; font-weight:650; margin-top:4px}
   .card .sub{font-size:11px; color:var(--muted); margin-top:2px}
@@ -77,7 +104,7 @@
 </head>
 <body>
 <header>
-  <h1>🦯 Navo Cane</h1>
+  <h1 style="letter-spacing:.5px">Navo</h1>
   <div class="hdr-status"><span id="dot" class="status-dot"></span><span id="statusText">Menunggu…</span> <span id="simTag" class="sim-tag" style="display:none">SIMULASI</span></div>
 </header>
 
@@ -134,14 +161,13 @@ const DEVICE_ID  = "cane01";       // harus sama dengan yang ditulis tongkat
 
 // Tempel konfigurasi dari Firebase Console di sini (lihat panduan Langkah 1):
 const firebaseConfig = {
-  apiKey: "AIzaSyC2t_OVDKuPURgWrSWrWNgbOSpgVYgp63s",
-  authDomain: "navo-cane.firebaseapp.com",
-  databaseURL: "https://navo-cane-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "navo-cane",
-  storageBucket: "navo-cane.firebasestorage.app",
-  messagingSenderId: "203791424043",
-  appId: "1:203791424043:web:233ade204de317ea20e86e",
-  measurementId: "G-TEKE03572V"
+  apiKey: "PASTE_DI_SINI",
+  authDomain: "PASTE_DI_SINI",
+  databaseURL: "PASTE_DI_SINI",   // wajib ada untuk Realtime Database
+  projectId: "PASTE_DI_SINI",
+  storageBucket: "PASTE_DI_SINI",
+  messagingSenderId: "PASTE_DI_SINI",
+  appId: "PASTE_DI_SINI"
 };
 /* ============================================================ */
 
@@ -149,8 +175,8 @@ const ITS = [-7.2819, 112.7951]; // titik awal peta (ITS Surabaya)
 
 // ---------- Peta ----------
 const map = L.map('map', {zoomControl:true}).setView(ITS, 16);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom:19, attribution:'© OpenStreetMap'
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  maxZoom:19, attribution:'© OpenStreetMap, © CARTO'
 }).addTo(map);
 
 let marker = L.marker(ITS).addTo(map).bindPopup("Posisi tongkat");
