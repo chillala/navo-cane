@@ -4,31 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-<title>NAVO</title>
+<!-- ====== JUDUL & IDENTITAS (ubah teksnya sesukamu) ====== -->
+<title>Navo</title>
 <meta name="description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta property="og:title" content="NAVO Cane">
+<meta property="og:title" content="Navo - Pendamping Tongkat">
 <meta property="og:description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
 <meta property="og:image" content="https://chillala.github.io/navo-cane/icon-512.png">
 <meta property="og:type" content="website">
+<!-- ======================================================= -->
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
   /* ====== WARNA WEB — tema monokrom (abu/putih/hitam) ======
-     --bg      : latar paling belakang (putih)
-     --panel   : latar bar/kartu
-     --panel2  : latar kartu dalam / tombol ghost
-     --txt     : teks utama (nyaris hitam)
-     --muted   : teks abu-abu (keterangan)
-     --line    : garis pembatas tipis
-     --accent  : tombol utama (hitam)
-     --ok/--warn/--danger : hijau/kuning/merah — SENGAJA tetap berwarna
-       karena ini penanda keselamatan (SOS, keluar zona). Jangan dimonokromkan.
-  */
+     --accent = tombol utama (hitam). --ok/--warn/--danger sengaja berwarna
+     karena penanda keselamatan (SOS, zona). Jangan dimonokromkan. */
   :root{
     --bg:#ffffff; --panel:#ffffff; --panel2:#f4f4f5;
     --txt:#18181b; --muted:#71767e; --line:#e4e4e7;
@@ -42,21 +36,44 @@
     background:var(--bg); color:var(--txt);
     display:flex; flex-direction:column; height:100dvh; overflow:hidden;
   }
-  header{
-    padding:12px 16px; background:var(--panel);
-    border-bottom:1px solid var(--line);
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-  }
-  header h1{font-size:16px; margin:0; font-weight:650}
+  /* ---- screens ---- */
+  .screen{display:none; flex:1; width:100%}
+  .screen.active{display:flex}
+  #appScreen.active{flex-direction:column; height:100dvh}
+
+  /* ---- auth ---- */
+  .auth-wrap{flex:1; display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto}
+  .auth-card{width:100%; max-width:360px; display:flex; flex-direction:column; gap:12px}
+  .auth-card .mark{width:60px;height:60px;border-radius:15px;margin:0 auto 4px;display:block}
+  .auth-card h2{margin:0;font-size:22px;text-align:center;letter-spacing:.5px}
+  .auth-card .sub{font-size:13px;color:var(--muted);text-align:center;margin:0 0 6px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;color:var(--muted)}
+  .field input{padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--bg);color:var(--txt)}
+  .btn{border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:650;color:#fff;background:var(--accent);width:100%;cursor:pointer}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+  .btn.ghost.active{border-color:var(--accent)}
+  .btn.google{background:#fff;color:var(--txt);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:2px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .auth-err{color:var(--danger);font-size:13px;text-align:center;min-height:18px}
+  .auth-switch{text-align:center;font-size:13px;color:var(--muted)}
+  .auth-switch b{color:var(--txt);cursor:pointer}
+  .link-btn{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:6px}
+
+  /* ---- app ---- */
+  header{padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; gap:8px}
+  header h1{font-size:17px; margin:0; font-weight:700}
+  .patient-line{font-size:11px;color:var(--muted);cursor:pointer;margin-top:2px}
+  .patient-line:active{opacity:.6}
   .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:middle}
   .status-dot.online{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-  .hdr-status{font-size:12px;color:var(--muted)}
+  .hdr-status{font-size:12px;color:var(--muted);text-align:right}
   #map{flex:1; width:100%; background:#e9eaec}
-  .sheet{
-    background:var(--panel); border-top:1px solid var(--line);
-    padding:12px 16px 16px; display:flex; flex-direction:column; gap:12px;
-    max-height:46dvh; overflow-y:auto;
-  }
+  .sheet{background:var(--panel); border-top:1px solid var(--line);
+    padding:12px 16px 16px; display:flex; flex-direction:column; gap:12px; max-height:46dvh; overflow-y:auto}
   .cards{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:var(--shadow)}
   .card .label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
@@ -64,221 +81,300 @@
   .card .sub{font-size:11px; color:var(--muted); margin-top:2px}
   .batt-bar{height:6px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
   .batt-fill{height:100%;background:var(--ok);width:0%;transition:width .4s}
-  .btn{
-    border:none; border-radius:14px; padding:14px; font-size:15px; font-weight:650;
-    color:#fff; background:var(--accent); width:100%; cursor:pointer;
-  }
-  .btn:active{transform:scale(.98)}
-  .btn.ghost{background:var(--panel2); border:1px solid var(--line); color:var(--txt)}
-  .btn.ghost.active{border-color:var(--accent); color:var(--accent)}
   .row{display:flex; gap:10px}
   .row>*{flex:1}
   .geo-ctl{display:none; gap:10px; align-items:center; flex-wrap:wrap}
   .geo-ctl.show{display:flex}
   .geo-ctl label{font-size:12px;color:var(--muted)}
   input[type=range]{flex:1}
-  /* SOS overlay */
-  #sos{
-    position:fixed; inset:0; background:rgba(255,59,70,.96); z-index:9999;
-    display:none; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:24px; animation:pulse 1s infinite;
-  }
-  #sos.show{display:flex}
-  #sos h2{font-size:34px;margin:0 0 8px}
-  #sos p{font-size:16px;margin:4px 0}
-  @keyframes pulse{0%,100%{background:rgba(255,59,70,.96)}50%{background:rgba(200,20,30,.96)}}
-  .toast{
-    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
-    background:#000d; color:#fff; padding:10px 16px; border-radius:20px;
-    font-size:13px; z-index:5000; opacity:0; transition:opacity .3s; pointer-events:none;
-  }
-  .toast.show{opacity:1}
-  .banner{background:var(--warn);color:#1a1a1a;font-weight:650;font-size:13px;padding:8px 12px;border-radius:10px;display:none}
+  .banner{background:var(--warn);color:#fff;font-weight:650;font-size:13px;padding:8px 12px;border-radius:10px;display:none}
   .banner.show{display:block}
-  .sim-tag{font-size:10px;background:var(--warn);color:#1a1a1a;padding:2px 6px;border-radius:6px;font-weight:700}
+  .sim-tag{font-size:10px;background:var(--warn);color:#fff;padding:2px 6px;border-radius:6px;font-weight:700}
+
+  /* ---- overlays ---- */
+  #sos{position:fixed; inset:0; background:rgba(220,38,38,.97); z-index:9999;
+    display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; animation:pulse 1s infinite}
+  #sos.show{display:flex}
+  #sos h2{font-size:34px;margin:0 0 8px;color:#fff}
+  #sos p{font-size:16px;margin:4px 0;color:#fff}
+  @keyframes pulse{0%,100%{background:rgba(220,38,38,.97)}50%{background:rgba(170,20,20,.97)}}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8000;display:none;align-items:center;justify-content:center;padding:24px}
+  .modal.show{display:flex}
+  .modal-box{background:var(--panel);border-radius:16px;padding:20px;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+  .modal-box h3{margin:0 0 4px;font-size:16px}
+  .modal-box p{margin:0 0 14px;font-size:12px;color:var(--muted)}
+  .modal-box input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:12px;background:var(--bg);color:var(--txt)}
+  .toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#18181b; color:#fff; padding:10px 16px; border-radius:20px; font-size:13px; z-index:5000; opacity:0; transition:opacity .3s; pointer-events:none}
+  .toast.show{opacity:1}
 </style>
 </head>
 <body>
-<header>
-  <h1 style="letter-spacing:.5px">NAVO</h1>
-  <div class="hdr-status"><span id="dot" class="status-dot"></span><span id="statusText">Menunggu…</span> <span id="simTag" class="sim-tag" style="display:none">SIMULASI</span></div>
-</header>
 
-<div id="map"></div>
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen" class="screen">
+  <div class="auth-wrap"><div class="auth-card">
+    <img src="icon-512.png" class="mark" alt="Navo">
+    <h2>Navo</h2>
+    <p class="sub">Masuk untuk memantau tongkat</p>
 
-<div class="sheet">
-  <div id="geofenceBanner" class="banner"></div>
+    <button class="btn google" id="googleBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.5 13.3l7.8 6.1C12.2 13.3 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 2.9-2.2 5.3-4.7 7l7.3 5.7c4.3-3.9 6.7-9.7 6.7-17.2z"/><path fill="#FBBC05" d="M10.3 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.5 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.6l-7.3-5.7c-2 1.4-4.7 2.3-7.9 2.3-6.4 0-11.8-3.8-13.7-9.4l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Masuk dengan Google
+    </button>
 
-  <div class="cards">
-    <div class="card">
-      <div class="label">Lokasi Terakhir</div>
-      <div class="value" id="lastUpdate">—</div>
-      <div class="sub" id="coords">—</div>
+    <div class="divider">atau</div>
+
+    <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com"></div>
+    <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••"></div>
+    <div class="auth-err" id="loginErr"></div>
+    <button class="btn" id="emailBtn">Masuk</button>
+    <div class="auth-switch" id="switchMode">Belum punya akun? <b>Daftar</b></div>
+  </div></div>
+</div>
+
+<!-- ================= SETUP PASIEN ================= -->
+<div id="setupScreen" class="screen">
+  <div class="auth-wrap"><div class="auth-card">
+    <h2>Data Pengguna Tongkat</h2>
+    <p class="sub">Isi sekali saat pertama kali</p>
+    <div class="field"><label>Nama pengguna tongkat</label><input id="setPatient" placeholder="mis. Pak Budi"></div>
+    <div class="field"><label>ID tongkat (sama dengan yang diprogram di alat)</label><input id="setDevice" value="cane01"></div>
+    <div class="auth-err" id="setupErr"></div>
+    <button class="btn" id="setupSave">Simpan & Lanjut</button>
+    <button class="link-btn" id="setupSignOut">Keluar</button>
+  </div></div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="appScreen" class="screen">
+  <header>
+    <div>
+      <h1 style="letter-spacing:.5px">Navo</h1>
+      <div id="patientLine" class="patient-line">Atur nama pengguna</div>
     </div>
-    <div class="card">
-      <div class="label">Baterai Tongkat</div>
-      <div class="value" id="battVal">—</div>
-      <div class="batt-bar"><div class="batt-fill" id="battFill"></div></div>
+    <div class="hdr-status"><span id="dot" class="status-dot"></span><span id="statusText">Menunggu…</span> <span id="simTag" class="sim-tag" style="display:none">SIMULASI</span></div>
+  </header>
+
+  <div id="map"></div>
+
+  <div class="sheet">
+    <div id="geofenceBanner" class="banner"></div>
+    <div class="cards">
+      <div class="card">
+        <div class="label">Lokasi Terakhir</div>
+        <div class="value" id="lastUpdate">—</div>
+        <div class="sub" id="coords">—</div>
+      </div>
+      <div class="card">
+        <div class="label">Baterai Tongkat</div>
+        <div class="value" id="battVal">—</div>
+        <div class="batt-bar"><div class="batt-fill" id="battFill"></div></div>
+      </div>
     </div>
-  </div>
-
-  <button class="btn" id="findBtn">🔔 Bunyikan Tongkat (Find My Cane)</button>
-
-  <div class="row">
-    <button class="btn ghost" id="geoBtn">📍 Atur Zona Aman</button>
-    <button class="btn ghost" id="centerBtn">🎯 Pusatkan Peta</button>
-  </div>
-
-  <div class="geo-ctl" id="geoCtl">
-    <label>Radius: <b id="radiusVal">200</b> m</label>
-    <input type="range" id="radiusRange" min="50" max="1000" step="50" value="200">
-    <button class="btn" id="geoSave" style="flex:0 0 auto;padding:10px 16px">Simpan</button>
-    <div style="flex-basis:100%;font-size:11px;color:var(--muted)">Ketuk peta untuk menaruh titik tengah zona aman.</div>
+    <button class="btn" id="findBtn">🔔 Bunyikan Tongkat (Find My Cane)</button>
+    <div class="row">
+      <button class="btn ghost" id="geoBtn">📍 Atur Zona Aman</button>
+      <button class="btn ghost" id="centerBtn">🎯 Pusatkan Peta</button>
+    </div>
+    <div class="geo-ctl" id="geoCtl">
+      <label>Radius: <b id="radiusVal">200</b> m</label>
+      <input type="range" id="radiusRange" min="50" max="1000" step="50" value="200">
+      <button class="btn" id="geoSave" style="flex:0 0 auto;padding:10px 16px">Simpan</button>
+      <div style="flex-basis:100%;font-size:11px;color:var(--muted)">Ketuk peta untuk menaruh titik tengah zona aman.</div>
+    </div>
+    <button class="link-btn" id="signOutBtn" style="display:none">Keluar dari akun</button>
   </div>
 </div>
 
-<!-- SOS fullscreen -->
+<!-- overlays -->
 <div id="sos">
   <h2>⚠️ SOS DITEKAN</h2>
   <p id="sosTime"></p>
-  <p>Penggunanya menekan tombol darurat.</p>
-  <button class="btn ghost" id="sosDismiss" style="margin-top:20px;max-width:240px;color:#fff;border-color:#fff">Saya sudah tahu</button>
+  <p id="sosWho">Penggunanya menekan tombol darurat.</p>
+  <button class="btn ghost" id="sosDismiss" style="margin-top:20px;max-width:240px;color:#fff;border-color:#fff;background:transparent">Saya sudah tahu</button>
+</div>
+
+<div id="setup" class="modal">
+  <div class="modal-box">
+    <h3>Nama pengguna tongkat</h3>
+    <p>Nama orang yang memakai tongkat. Dipakai di layar SOS dan header.</p>
+    <input id="patientInput" placeholder="mis. Pak Budi" autocomplete="off">
+    <button class="btn" id="patientSave">Simpan</button>
+  </div>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script type="module">
-const SIMULATION = true;          
-const DEVICE_ID  = "cane01";      
+/* ============================================================
+   KONFIGURASI
+   ============================================================ */
+const SIMULATION = false;          // true = demo tanpa login/Firebase. false = login + data asli.
+const DEVICE_ID  = "cane01";       // ID tongkat default (dipakai di form setup)
 
+// Tempel firebaseConfig dari Firebase Console di sini:
 const firebaseConfig = {
   apiKey: "PASTE_DI_SINI",
   authDomain: "PASTE_DI_SINI",
-  databaseURL: "PASTE_DI_SINI",   
+  databaseURL: "PASTE_DI_SINI",
   projectId: "PASTE_DI_SINI",
   storageBucket: "PASTE_DI_SINI",
   messagingSenderId: "PASTE_DI_SINI",
   appId: "PASTE_DI_SINI"
 };
+/* ============================================================ */
 
-const ITS = [-7.2819, 112.7951]; // titik awal peta (ITS Surabaya)
+const ITS = [-7.2819, 112.7951];
+const $ = id => document.getElementById(id);
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
 
 // ---------- Peta ----------
-const map = L.map('map', {zoomControl:true}).setView(ITS, 16);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  maxZoom:19, attribution:'© OpenStreetMap, © CARTO'
-}).addTo(map);
-
+const map = L.map('map',{zoomControl:true}).setView(ITS,16);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
 let marker = L.marker(ITS).addTo(map).bindPopup("Posisi tongkat");
-let safeCircle = null, geofence = loadGeofence();
-if (geofence) drawGeofence();
+let safeCircle=null, geofence=null, lastPos=ITS;
 
-// ---------- Util ----------
-const $ = id => document.getElementById(id);
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
-function fmtTime(ts){ if(!ts) return '—'; const d=new Date(ts); return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function fmtTime(ts){ if(!ts) return '—'; return new Date(ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 function haversine(a,b){ const R=6371000,toR=x=>x*Math.PI/180;
   const dLat=toR(b[0]-a[0]),dLng=toR(b[1]-a[1]);
   const s=Math.sin(dLat/2)**2+Math.cos(toR(a[0]))*Math.cos(toR(b[0]))*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(s)); }
 
-// ---------- Tampilan ----------
-let lastPos = ITS;
-function renderLocation(lat,lng,ts){
-  lastPos=[lat,lng];
-  marker.setLatLng(lastPos);
-  $('coords').textContent = lat.toFixed(5)+', '+lng.toFixed(5);
-  $('lastUpdate').textContent = fmtTime(ts||Date.now());
-  checkGeofence();
-}
-function renderBattery(pct){
-  pct=Math.max(0,Math.min(100,Math.round(pct)));
-  $('battVal').textContent = pct+'%';
-  const f=$('battFill'); f.style.width=pct+'%';
-  f.style.background = pct>50?'var(--ok)':pct>20?'var(--warn)':'var(--danger)';
-}
-function setOnline(on,ts){
-  $('dot').classList.toggle('online',on);
-  $('statusText').textContent = on ? 'Terhubung' : ('Offline · '+fmtTime(ts));
-}
+function renderLocation(lat,lng,ts){ lastPos=[lat,lng]; marker.setLatLng(lastPos);
+  $('coords').textContent=lat.toFixed(5)+', '+lng.toFixed(5); $('lastUpdate').textContent=fmtTime(ts||Date.now()); checkGeofence(); }
+function renderBattery(pct){ pct=Math.max(0,Math.min(100,Math.round(pct))); $('battVal').textContent=pct+'%';
+  const f=$('battFill'); f.style.width=pct+'%'; f.style.background=pct>50?'var(--ok)':pct>20?'var(--warn)':'var(--danger)'; }
+function setOnline(on,ts){ $('dot').classList.toggle('online',on); $('statusText').textContent=on?'Terhubung':('Offline · '+fmtTime(ts)); }
 
 // ---------- SOS ----------
 let sosSeen=null, audioCtx=null;
 document.body.addEventListener('click',()=>{ if(!audioCtx) try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} },{once:true});
 function beep(){ if(!audioCtx) return; const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination); o.start();
-  g.gain.setValueAtTime(.3,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.4); o.stop(audioCtx.currentTime+.4); }
-function triggerSOS(ts){
-  if(sosSeen===ts) return;
-  $('sosTime').textContent='Pukul '+fmtTime(ts);
-  $('sos').classList.add('show');
-  if(navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
-  beep(); const bp=setInterval(beep,600); $('sos').dataset.beep=bp;
-}
+  o.frequency.value=880;o.connect(g);g.connect(audioCtx.destination);o.start();
+  g.gain.setValueAtTime(.3,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.4);o.stop(audioCtx.currentTime+.4); }
+function triggerSOS(ts){ if(sosSeen===ts) return; $('sosTime').textContent='Pukul '+fmtTime(ts); $('sos').classList.add('show');
+  if(navigator.vibrate) navigator.vibrate([400,150,400,150,400]); beep(); const bp=setInterval(beep,600); $('sos').dataset.beep=bp; }
 function clearSOS(){ $('sos').classList.remove('show'); clearInterval($('sos').dataset.beep); if(navigator.vibrate)navigator.vibrate(0); }
-$('sosDismiss').onclick=()=>{ sosSeen=Date.now(); clearSOS(); if(!SIMULATION&&dbRefs) set(dbRefs.sosActive,false); };
+$('sosDismiss').onclick=()=>{ sosSeen=Date.now(); clearSOS(); if(dbRefs) dbmod.set(dbRefs.sosActive,false); };
+
+// ---------- Nama pengguna (header + SOS line) ----------
+let patientName='';
+function applyPatient(){ $('patientLine').textContent = patientName?('Pengguna: '+patientName):'Atur nama pengguna';
+  $('sosWho').textContent = (patientName||'Penggunanya')+' menekan tombol darurat.'; }
+function openNameModal(){ $('patientInput').value=patientName; $('setup').classList.add('show'); $('patientInput').focus(); }
+$('patientLine').onclick=openNameModal;
+$('patientSave').onclick=()=>{ patientName=$('patientInput').value.trim(); $('setup').classList.remove('show'); applyPatient();
+  if(SIMULATION){ try{localStorage.setItem('patient_'+DEVICE_ID,patientName)}catch(e){} }
+  else if(currentUser&&db){ dbmod.update(dbmod.ref(db,'caregivers/'+currentUser.uid),{patientName}); } };
 
 // ---------- Geofence ----------
 let settingGeo=false;
+function gfKey(){ return 'geofence_'+activeDevice; }
 $('geoBtn').onclick=()=>{ settingGeo=!settingGeo; $('geoCtl').classList.toggle('show',settingGeo); $('geoBtn').classList.toggle('active',settingGeo); if(settingGeo) toast('Ketuk peta untuk titik tengah'); };
 $('radiusRange').oninput=e=>{ $('radiusVal').textContent=e.target.value; if(safeCircle) safeCircle.setRadius(+e.target.value); };
 map.on('click',e=>{ if(!settingGeo) return; geofence={lat:e.latlng.lat,lng:e.latlng.lng,radius:+$('radiusRange').value}; drawGeofence(); });
-$('geoSave').onclick=()=>{ if(!geofence){toast('Belum ada titik tengah');return;} saveGeofence(); settingGeo=false; $('geoCtl').classList.remove('show'); $('geoBtn').classList.remove('active'); toast('Zona aman disimpan'); checkGeofence(); };
+$('geoSave').onclick=()=>{ if(!geofence){toast('Belum ada titik tengah');return;} try{localStorage.setItem(gfKey(),JSON.stringify(geofence))}catch(e){}
+  settingGeo=false; $('geoCtl').classList.remove('show'); $('geoBtn').classList.remove('active'); toast('Zona aman disimpan'); checkGeofence(); };
 function drawGeofence(){ if(safeCircle) map.removeLayer(safeCircle);
-  safeCircle=L.circle([geofence.lat,geofence.lng],{radius:geofence.radius,color:'#2ecc71',fillColor:'#2ecc71',fillOpacity:.12}).addTo(map); }
+  safeCircle=L.circle([geofence.lat,geofence.lng],{radius:geofence.radius,color:'#16a34a',fillColor:'#16a34a',fillOpacity:.1}).addTo(map); }
 function checkGeofence(){ const b=$('geofenceBanner'); if(!geofence){b.classList.remove('show');return;}
   const d=haversine([geofence.lat,geofence.lng],lastPos);
   if(d>geofence.radius){ b.textContent='⚠️ Keluar zona aman ('+Math.round(d)+' m dari titik tengah)'; b.classList.add('show'); b.style.background='var(--danger)'; b.style.color='#fff'; if(navigator.vibrate)navigator.vibrate(200); }
-  else { b.textContent='✓ Di dalam zona aman ('+Math.round(d)+' m)'; b.classList.add('show'); b.style.background='var(--ok)'; b.style.color='#06281a'; } }
-function saveGeofence(){ try{localStorage.setItem('geofence_'+DEVICE_ID,JSON.stringify(geofence))}catch(e){} }
-function loadGeofence(){ try{const v=localStorage.getItem('geofence_'+DEVICE_ID);return v?JSON.parse(v):null}catch(e){return null} }
-
+  else { b.textContent='✓ Di dalam zona aman ('+Math.round(d)+' m)'; b.classList.add('show'); b.style.background='var(--ok)'; b.style.color='#fff'; } }
 $('centerBtn').onclick=()=>map.setView(lastPos,17);
 
 // ---------- Find my cane ----------
-$('findBtn').onclick=()=>{
-  if(SIMULATION){ toast('(Simulasi) perintah bunyi terkirim'); return; }
-  if(!dbRefs){ toast('Firebase belum terhubung'); return; }
-  set(dbRefs.find,true);
-  toast('🔔 Perintah bunyi terkirim ke tongkat');
-  setTimeout(()=>set(dbRefs.find,false),10000); // auto-reset 10 dtk
-};
+$('findBtn').onclick=()=>{ if(SIMULATION){ toast('(Simulasi) perintah bunyi terkirim'); return; }
+  if(!dbRefs){ toast('Belum terhubung'); return; }
+  dbmod.set(dbRefs.find,true); toast('🔔 Perintah bunyi terkirim ke tongkat'); setTimeout(()=>dbmod.set(dbRefs.find,false),10000); };
 
 /* ============================================================
-   MODE LIVE (Firebase)  vs  SIMULASI
+   AUTH + DATA
    ============================================================ */
-let dbRefs=null, set=null;
-if(!SIMULATION){
-  $('simTag').style.display='none';
-  const {initializeApp} = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
-  const dbmod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
-  const app = initializeApp(firebaseConfig);
-  const db = dbmod.getDatabase(app);
-  set = (ref,val)=>dbmod.set(ref,val);
-  const base = 'devices/'+DEVICE_ID+'/';
-  dbRefs = {
-    find: dbmod.ref(db, base+'findCane/active'),
-    sosActive: dbmod.ref(db, base+'sos/active'),
-  };
-  dbmod.onValue(dbmod.ref(db, base+'location'), s=>{ const v=s.val(); if(v) renderLocation(v.lat,v.lng,v.updatedAt); });
-  dbmod.onValue(dbmod.ref(db, base+'battery'), s=>{ const v=s.val(); if(v) renderBattery(v.level); });
-  dbmod.onValue(dbmod.ref(db, base+'status'),  s=>{ const v=s.val(); if(v) setOnline(v.online,v.lastSeen); });
-  dbmod.onValue(dbmod.ref(db, base+'sos'), s=>{ const v=s.val(); if(v&&v.active) triggerSOS(v.triggeredAt||Date.now()); else clearSOS(); });
+let dbmod=null, authmod=null, db=null, auth=null, currentUser=null;
+let activeDevice=DEVICE_ID, dbRefs=null;
+
+function startDashboard(deviceId){
+  activeDevice=deviceId;
+  try{ const g=localStorage.getItem(gfKey()); if(g){ geofence=JSON.parse(g); drawGeofence(); } }catch(e){}
+  applyPatient();
+  showScreen('appScreen');
+  setTimeout(()=>map.invalidateSize(),200);
+
+  if(SIMULATION){ runSim(); return; }
+  // ---- listeners live ----
+  const base='devices/'+deviceId+'/';
+  dbRefs={ find:dbmod.ref(db,base+'findCane/active'), sosActive:dbmod.ref(db,base+'sos/active') };
+  dbmod.onValue(dbmod.ref(db,base+'location'), s=>{ const v=s.val(); if(v) renderLocation(v.lat,v.lng,v.updatedAt); });
+  dbmod.onValue(dbmod.ref(db,base+'battery'),  s=>{ const v=s.val(); if(v) renderBattery(v.level); });
+  dbmod.onValue(dbmod.ref(db,base+'status'),   s=>{ const v=s.val(); if(v) setOnline(v.online,v.lastSeen); });
+  dbmod.onValue(dbmod.ref(db,base+'sos'),      s=>{ const v=s.val(); if(v&&v.active) triggerSOS(v.triggeredAt||Date.now()); else clearSOS(); });
+}
+
+function runSim(){
+  $('simTag').style.display='inline-block'; setOnline(true,Date.now());
+  let lat=ITS[0],lng=ITS[1],batt=92; renderLocation(lat,lng,Date.now()); renderBattery(batt);
+  setInterval(()=>{ lat+=(Math.random()-0.5)*0.0006; lng+=(Math.random()-0.5)*0.0006;
+    renderLocation(lat,lng,Date.now()); batt=Math.max(5,batt-0.3); renderBattery(batt); setOnline(true,Date.now()); },3000);
+  setInterval(()=>{ if(!$('sos').classList.contains('show')) triggerSOS(Date.now()); },25000);
+}
+
+function authErr(e){ const c=(e&&e.code)||'';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')) return 'Email atau password salah.';
+  if(c.includes('email-already-in-use')) return 'Email sudah terdaftar. Silakan masuk.';
+  if(c.includes('weak-password')) return 'Password minimal 6 karakter.';
+  if(c.includes('invalid-email')) return 'Format email tidak valid.';
+  if(c.includes('popup-closed')||c.includes('cancelled-popup')) return 'Jendela Google ditutup.';
+  return 'Gagal: '+(c||(e&&e.message)||'coba lagi'); }
+
+if(SIMULATION){
+  // demo: lewati login
+  try{ patientName=localStorage.getItem('patient_'+DEVICE_ID)||''; }catch(e){}
+  startDashboard(DEVICE_ID);
+  if(!patientName) openNameModal();
 } else {
-  // ------- SIMULASI: gerakkan marker + drain baterai + SOS acak -------
-  $('simTag').style.display='inline-block';
-  setOnline(true, Date.now());
-  let lat=ITS[0], lng=ITS[1], batt=92;
-  renderLocation(lat,lng,Date.now()); renderBattery(batt);
-  setInterval(()=>{
-    lat += (Math.random()-0.5)*0.0006;
-    lng += (Math.random()-0.5)*0.0006;
-    renderLocation(lat,lng,Date.now());
-    batt = Math.max(5, batt-0.3); renderBattery(batt);
-    setOnline(true, Date.now());
-  }, 3000);
-  // SOS demo tiap 25 detik sekali biar kelihatan tampilannya
-  setInterval(()=>{ if(!$('sos').classList.contains('show')) triggerSOS(Date.now()); }, 25000);
+  const appmod  = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  authmod       = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+  dbmod         = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+  const app=appmod.initializeApp(firebaseConfig);
+  auth=authmod.getAuth(app); db=dbmod.getDatabase(app);
+
+  // tombol login
+  let registerMode=false;
+  $('switchMode').onclick=()=>{ registerMode=!registerMode;
+    $('emailBtn').textContent=registerMode?'Daftar':'Masuk';
+    $('switchMode').innerHTML=registerMode?'Sudah punya akun? <b>Masuk</b>':'Belum punya akun? <b>Daftar</b>';
+    $('loginErr').textContent=''; };
+  $('emailBtn').onclick=async()=>{ $('loginErr').textContent='';
+    const em=$('loginEmail').value.trim(), pw=$('loginPass').value;
+    if(!em||!pw){ $('loginErr').textContent='Isi email dan password.'; return; }
+    try{ if(registerMode) await authmod.createUserWithEmailAndPassword(auth,em,pw);
+         else await authmod.signInWithEmailAndPassword(auth,em,pw); }
+    catch(e){ $('loginErr').textContent=authErr(e); } };
+  $('googleBtn').onclick=async()=>{ $('loginErr').textContent='';
+    try{ await authmod.signInWithPopup(auth,new authmod.GoogleAuthProvider()); }
+    catch(e){ $('loginErr').textContent=authErr(e); } };
+
+  // setup pasien
+  $('setupSave').onclick=async()=>{ $('setupErr').textContent='';
+    const nm=$('setPatient').value.trim(), dv=$('setDevice').value.trim()||DEVICE_ID;
+    if(!nm){ $('setupErr').textContent='Isi nama pengguna tongkat.'; return; }
+    await dbmod.set(dbmod.ref(db,'caregivers/'+currentUser.uid),{patientName:nm,deviceId:dv,email:currentUser.email||'',updatedAt:Date.now()});
+    patientName=nm; startDashboard(dv); };
+  $('setupSignOut').onclick=()=>authmod.signOut(auth);
+  $('signOutBtn').style.display='block';
+  $('signOutBtn').onclick=()=>authmod.signOut(auth);
+
+  // state
+  authmod.onAuthStateChanged(auth, async(user)=>{
+    currentUser=user;
+    if(!user){ showScreen('loginScreen'); return; }
+    const snap=await dbmod.get(dbmod.ref(db,'caregivers/'+user.uid));
+    const prof=snap.val();
+    if(prof&&prof.patientName&&prof.deviceId){ patientName=prof.patientName; startDashboard(prof.deviceId); }
+    else { $('setPatient').value=''; $('setDevice').value=DEVICE_ID; showScreen('setupScreen'); }
+  });
 }
 </script>
 </body>
