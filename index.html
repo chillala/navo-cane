@@ -4,20 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-<!-- ====== JUDUL & IDENTITAS (ubah teksnya sesukamu) ====== -->
-<title>Navo</title>
+<title>NAVO</title>
 <meta name="description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
 <meta name="theme-color" content="#ffffff">
-<!-- Ikon & home screen -->
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<!-- Preview saat link dibagikan di WhatsApp/chat -->
-<meta property="og:title" content="Navo - Pendamping Tongkat">
+<meta property="og:title" content="NAVO Cane">
 <meta property="og:description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
 <meta property="og:image" content="https://chillala.github.io/navo-cane/icon-512.png">
 <meta property="og:type" content="website">
-<!-- ======================================================= -->
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -104,7 +100,7 @@
 </head>
 <body>
 <header>
-  <h1 style="letter-spacing:.5px">Navo</h1>
+  <h1 style="letter-spacing:.5px">NAVO</h1>
   <div class="hdr-status"><span id="dot" class="status-dot"></span><span id="statusText">Menunggu…</span> <span id="simTag" class="sim-tag" style="display:none">SIMULASI</span></div>
 </header>
 
@@ -152,24 +148,18 @@
 <div id="toast" class="toast"></div>
 
 <script type="module">
-/* ============================================================
-   KONFIGURASI  — ubah bagian ini
-   ============================================================ */
-const SIMULATION = true;          // true = pakai data palsu buat uji tampilan.
-                                  // Ubah ke false setelah Firebase siap & file ini di-hosting.
-const DEVICE_ID  = "cane01";       // harus sama dengan yang ditulis tongkat
+const SIMULATION = true;          
+const DEVICE_ID  = "cane01";      
 
-// Tempel konfigurasi dari Firebase Console di sini (lihat panduan Langkah 1):
 const firebaseConfig = {
   apiKey: "PASTE_DI_SINI",
   authDomain: "PASTE_DI_SINI",
-  databaseURL: "PASTE_DI_SINI",   // wajib ada untuk Realtime Database
+  databaseURL: "PASTE_DI_SINI",   
   projectId: "PASTE_DI_SINI",
   storageBucket: "PASTE_DI_SINI",
   messagingSenderId: "PASTE_DI_SINI",
   appId: "PASTE_DI_SINI"
 };
-/* ============================================================ */
 
 const ITS = [-7.2819, 112.7951]; // titik awal peta (ITS Surabaya)
 
