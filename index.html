@@ -231,7 +231,7 @@ function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.class
 
 // ---------- Peta ----------
 const map = L.map('map',{zoomControl:true}).setView(ITS,16);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_5s6f_1_2c47caf1cfd2dedcb58064b0', {maxZoom:19,attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
 let marker = L.marker(ITS).addTo(map).bindPopup("Posisi tongkat");
 let safeCircle=null, geofence=null, lastPos=ITS;
 
