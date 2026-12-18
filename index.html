@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta property="og:title" content="NAVO - Smart Cane with Adaptive Audio Feedback">
+<meta property="og:title" content="Navo - Smart Cane with Adaptive Audio Feedback">
 <meta property="og:description" content="Pantau lokasi dan status tongkat pengguna tunanetra secara real-time.">
 <meta property="og:image" content="https://chillala.github.io/navo-cane/icon-512.png">
 <meta property="og:type" content="website">
@@ -72,6 +72,7 @@
   .status-dot.online{background:var(--ok);box-shadow:0 0 8px var(--ok)}
   .hdr-status{font-size:12px;color:var(--muted);text-align:right}
   #map{flex:1; width:100%; background:#e9eaec}
+  .leaflet-tile{filter:grayscale(1) contrast(1.05) brightness(1.03);}
   .sheet{background:var(--panel); border-top:1px solid var(--line);
     padding:12px 16px 16px; display:flex; flex-direction:column; gap:12px; max-height:46dvh; overflow-y:auto}
   .cards{display:grid; grid-template-columns:1fr 1fr; gap:10px}
@@ -214,14 +215,13 @@ const DEVICE_ID  = "cane01";       // ID tongkat default (dipakai di form setup)
 
 // Tempel firebaseConfig dari Firebase Console di sini:
 const firebaseConfig = {
-  apiKey: "AIzaSyC2t_OVDKuPURgWrSWrWNgbOSpgVYgp63s",
-  authDomain: "navo-cane.firebaseapp.com",
-  databaseURL: "https://navo-cane-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "navo-cane",
-  storageBucket: "navo-cane.firebasestorage.app",
-  messagingSenderId: "203791424043",
-  appId: "1:203791424043:web:233ade204de317ea20e86e",
-  measurementId: "G-TEKE03572V"
+  apiKey: "PASTE_DI_SINI",
+  authDomain: "PASTE_DI_SINI",
+  databaseURL: "PASTE_DI_SINI",
+  projectId: "PASTE_DI_SINI",
+  storageBucket: "PASTE_DI_SINI",
+  messagingSenderId: "PASTE_DI_SINI",
+  appId: "PASTE_DI_SINI"
 };
 /* ============================================================ */
 
@@ -231,7 +231,7 @@ function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.class
 
 // ---------- Peta ----------
 const map = L.map('map',{zoomControl:true}).setView(ITS,16);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_5s6f_1_2c47caf1cfd2dedcb58064b0', {maxZoom:19,attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let marker = L.marker(ITS).addTo(map).bindPopup("Posisi tongkat");
 let safeCircle=null, geofence=null, lastPos=ITS;
 
