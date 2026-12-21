@@ -210,18 +210,21 @@
 /* ============================================================
    KONFIGURASI
    ============================================================ */
-const SIMULATION = true;          // true = demo tanpa login/Firebase. false = login + data asli.
+const SIMULATION = false;         // false = real-time (login + data asli dari Firebase)
 const DEVICE_ID  = "cane01";       // ID tongkat default (dipakai di form setup)
 
-// Tempel firebaseConfig dari Firebase Console di sini:
+// >>> TEMPEL firebaseConfig DARI FIREBASE CONSOLE DI SINI <<<
+// Project settings (gerigi) -> Your apps -> SDK setup and configuration -> Config
+// Salin SELURUH objek, pastikan ada baris databaseURL.
 const firebaseConfig = {
-  apiKey: "PASTE_DI_SINI",
-  authDomain: "PASTE_DI_SINI",
-  databaseURL: "PASTE_DI_SINI",
-  projectId: "PASTE_DI_SINI",
-  storageBucket: "PASTE_DI_SINI",
-  messagingSenderId: "PASTE_DI_SINI",
-  appId: "PASTE_DI_SINI"
+  apiKey: "AIzaSyC2t_OVDKuPURgWrSWrWNgbOSpgVYgp63s",
+  authDomain: "navo-cane.firebaseapp.com",
+  databaseURL: "https://navo-cane-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "navo-cane",
+  storageBucket: "navo-cane.firebasestorage.app",
+  messagingSenderId: "203791424043",
+  appId: "1:203791424043:web:233ade204de317ea20e86e",
+  measurementId: "G-TEKE03572V"
 };
 /* ============================================================ */
 
@@ -229,7 +232,7 @@ const ITS = [-7.2819, 112.7951];
 const $ = id => document.getElementById(id);
 function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
 
-// ---------- Peta ----------
+// ---------- Peta (OpenStreetMap) ----------
 const map = L.map('map',{zoomControl:true}).setView(ITS,16);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let marker = L.marker(ITS).addTo(map).bindPopup("Posisi tongkat");
@@ -326,7 +329,9 @@ function authErr(e){ const c=(e&&e.code)||'';
   if(c.includes('email-already-in-use')) return 'Email sudah terdaftar. Silakan masuk.';
   if(c.includes('weak-password')) return 'Password minimal 6 karakter.';
   if(c.includes('invalid-email')) return 'Format email tidak valid.';
+  if(c.includes('api-key')||c.includes('invalid-api-key')) return 'firebaseConfig belum diisi dengan benar.';
   if(c.includes('popup-closed')||c.includes('cancelled-popup')) return 'Jendela Google ditutup.';
+  if(c.includes('unauthorized-domain')) return 'Domain belum diizinkan di Firebase Authentication -> Settings -> Authorized domains.';
   return 'Gagal: '+(c||(e&&e.message)||'coba lagi'); }
 
 if(SIMULATION){
